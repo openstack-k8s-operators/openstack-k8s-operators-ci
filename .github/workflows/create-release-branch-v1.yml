@@ -459,6 +459,8 @@ jobs:
             # Special handling for openstack-operator: update default_images.yaml
             if [[ "$repo_name" == "openstack-operator" ]]; then
               DEFAULT_IMAGES_FILE="config/operator/default_images.yaml"
+              EXPORT_IMAGES_FILE="hack/export_related_images.sh"
+              ZUUL_PROJECTS_FILE="zuul.d/projects.yaml"
               if [ -f "${DEFAULT_IMAGES_FILE}" ]; then
                 echo "Updating ${DEFAULT_IMAGES_FILE} for release branch ${BRANCH_NAME}..."
                 # Update specific images to use the release branch tag
@@ -467,16 +469,41 @@ jobs:
                   if ! sed -i -E "s|(quay\.io/openstack-k8s-operators/${image}):[A-Za-z0-9._-]+|\1:${BRANCH_NAME}-latest|g" "${DEFAULT_IMAGES_FILE}"; then
                     handle_repo_error "${repo_name}" "Failed to update ${image} in ${DEFAULT_IMAGES_FILE}" "$TEMP_DIR"
                   fi
+                  # RHOSO 18 branches keep the export file on podified/current-podified images.
+                  if [[ "$BRANCH_NAME" != 18* ]] && [ -f "${EXPORT_IMAGES_FILE}" ]; then
+                    if ! sed -i -E "s|(quay\.io/openstack-k8s-operators/${image}):[A-Za-z0-9._-]+|\1:${BRANCH_NAME}-latest|g" "${EXPORT_IMAGES_FILE}"; then
+                      handle_repo_error "${repo_name}" "Failed to update ${image} in ${EXPORT_IMAGES_FILE}" "$TEMP_DIR"
+                    fi
+                  fi
                 done
 
-                # Commit default_images.yaml changes if any
-                if ! git diff --quiet -- "${DEFAULT_IMAGES_FILE}"; then
-                  echo "Changes detected in ${DEFAULT_IMAGES_FILE}"
-                  if ! commit "[${BRANCH_NAME}] Update default images for ${BRANCH_NAME}" "${DEFAULT_IMAGES_FILE}"; then
-                    handle_repo_error "${repo_name}" "Failed to commit ${DEFAULT_IMAGES_FILE} changes" "$TEMP_DIR"
+                # RHOSO 18 branches do not consume s2i images (and have no s2i branch).
+                if [[ "$BRANCH_NAME" != 18* ]]; then
+                  S2I_SED="s|(quay\.io/openstack-s2i-containers/[^:\"]+):[A-Za-z0-9._-]+|\1:${BRANCH_NAME}-latest|g"
+                  for f in "${DEFAULT_IMAGES_FILE}" "${EXPORT_IMAGES_FILE}"; do
+                    if [ -f "$f" ] && ! sed -i -E "${S2I_SED}" "$f"; then
+                      handle_repo_error "${repo_name}" "Failed to update s2i images in $f" "$TEMP_DIR"
+                    fi
+                  done
+                  # Tempest image tag for the CI job.
+                  if [ -f "${ZUUL_PROJECTS_FILE}" ] && ! sed -i -E "s|(cifmw_test_operator_tempest_image_tag: )[A-Za-z0-9._-]+|\1${BRANCH_NAME}-latest|g" "${ZUUL_PROJECTS_FILE}"; then
+                    handle_repo_error "${repo_name}" "Failed to update tempest image tag in ${ZUUL_PROJECTS_FILE}" "$TEMP_DIR"
+                  fi
+                fi
+
+                # Commit all image changes together if any. Only list files that
+                # exist: git add fails on a path older branches do not have.
+                IMAGE_FILES=""
+                for f in "${DEFAULT_IMAGES_FILE}" "${EXPORT_IMAGES_FILE}" "${ZUUL_PROJECTS_FILE}"; do
+                  if [ -f "$f" ]; then IMAGE_FILES="${IMAGE_FILES} $f"; fi
+                done
+                if ! git diff --quiet -- ${IMAGE_FILES}; then
+                  echo "Changes detected in image files"
+                  if ! commit "[${BRANCH_NAME}] Update default images for ${BRANCH_NAME}" "${IMAGE_FILES}"; then
+                    handle_repo_error "${repo_name}" "Failed to commit image changes" "$TEMP_DIR"
                   fi
                 else
-                  echo "No changes detected in ${DEFAULT_IMAGES_FILE}."
+                  echo "No image changes detected."
                 fi
               else
                 echo "No ${DEFAULT_IMAGES_FILE} found in ${repo_name}."

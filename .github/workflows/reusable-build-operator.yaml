@@ -80,7 +80,7 @@ jobs:
 
     - name: Buildah Action
       id: build-operator
-      uses: redhat-actions/buildah-build@719e3c40d8af9790c23eca13f7daa339f2867034 # v3
+      uses: redhat-actions/buildah-build@fe349219661724c38ee6c7c550cf888f5516b32e # v3
       with:
         image: ${{ inputs.operator_name }}-operator
         tags: ${{ env.latesttag }} ${{ github.sha }}
@@ -88,7 +88,7 @@ jobs:
           ./Dockerfile
 
     - name: Push ${{ inputs.operator_name }}-operator To ${{ env.imageregistry }}
-      uses: redhat-actions/push-to-registry@94ade333c38ecc0e60e94785125d9a52ca423b37 # v3
+      uses: redhat-actions/push-to-registry@8574edeb4472e7345a0730cd12948183718000d3 # v3
       with:
         image: ${{ steps.build-operator.outputs.image }}
         tags: ${{ steps.build-operator.outputs.tags }}
@@ -108,7 +108,7 @@ jobs:
         GITHUB_SHA: ${{ github.sha }}
 
     - name: Push tag with digest ${{ env.OPERATOR_IMAGE_DIGEST }}
-      uses: redhat-actions/push-to-registry@94ade333c38ecc0e60e94785125d9a52ca423b37 # v3
+      uses: redhat-actions/push-to-registry@8574edeb4472e7345a0730cd12948183718000d3 # v3
       with:
         image: ${{ steps.build-operator.outputs.image }}
         tags: ${{ env.OPERATOR_IMAGE_DIGEST }}
@@ -138,14 +138,14 @@ jobs:
         operator-sdk: ${{ inputs.operator_sdk_version }}
 
     - name: Log in to Quay Registry
-      uses: redhat-actions/podman-login@50c2d9a331bb67c8fdab99b86455fad05e2e3252 # v2
+      uses: redhat-actions/podman-login@7719287bc958425c28c9137c5c95a2c13dae854b # v2
       with:
         registry: ${{ env.imageregistry }}
         username: ${{ secrets.QUAY_USERNAME }}
         password: ${{ secrets.QUAY_PASSWORD }}
 
     - name: Log in to Red Hat Registry
-      uses: redhat-actions/podman-login@50c2d9a331bb67c8fdab99b86455fad05e2e3252 # v2
+      uses: redhat-actions/podman-login@7719287bc958425c28c9137c5c95a2c13dae854b # v2
       with:
         registry: registry.redhat.io
         username: ${{ secrets.REDHATIO_USERNAME }}
@@ -171,14 +171,14 @@ jobs:
 
     - name: Build operator-bundle using buildah
       id: build-operator-bundle
-      uses: redhat-actions/buildah-build@719e3c40d8af9790c23eca13f7daa339f2867034 # v3
+      uses: redhat-actions/buildah-build@fe349219661724c38ee6c7c550cf888f5516b32e # v3
       with:
         image: ${{ inputs.operator_name }}-operator-bundle
         tags: ${{ env.latesttag }} ${{ github.sha }}
         containerfiles: ${{ inputs.bundle_dockerfile }}
 
     - name: Push ${{ inputs.operator_name }}-operator To ${{ env.imageregistry }}
-      uses: redhat-actions/push-to-registry@94ade333c38ecc0e60e94785125d9a52ca423b37 # v3
+      uses: redhat-actions/push-to-registry@8574edeb4472e7345a0730cd12948183718000d3 # v3
       with:
         image: ${{ steps.build-operator-bundle.outputs.image }}
         tags: ${{ steps.build-operator-bundle.outputs.tags }}
@@ -198,7 +198,7 @@ jobs:
         GITHUB_SHA: ${{ github.sha }}
 
     - name: Push tag with digest ${{ env.OPERATOR_BUNDLE_IMAGE_DIGEST }}
-      uses: redhat-actions/push-to-registry@94ade333c38ecc0e60e94785125d9a52ca423b37 # v3
+      uses: redhat-actions/push-to-registry@8574edeb4472e7345a0730cd12948183718000d3 # v3
       with:
         image: ${{ steps.build-operator-bundle.outputs.image }}
         tags: ${{ env.OPERATOR_BUNDLE_IMAGE_DIGEST }}
@@ -236,14 +236,14 @@ jobs:
         opm: 'latest'
 
     - name: Log in to Quay Registry
-      uses: redhat-actions/podman-login@50c2d9a331bb67c8fdab99b86455fad05e2e3252 # v2
+      uses: redhat-actions/podman-login@7719287bc958425c28c9137c5c95a2c13dae854b # v2
       with:
         registry: ${{ env.imageregistry }}
         username: ${{ secrets.QUAY_USERNAME }}
         password: ${{ secrets.QUAY_PASSWORD }}
 
     - name: Log in to Red Hat Registry
-      uses: redhat-actions/podman-login@50c2d9a331bb67c8fdab99b86455fad05e2e3252 # v2
+      uses: redhat-actions/podman-login@7719287bc958425c28c9137c5c95a2c13dae854b # v2
       with:
         registry: registry.redhat.io
         username: ${{ secrets.REDHATIO_USERNAME }}
@@ -317,7 +317,7 @@ jobs:
         CONTAINERS_REGISTRIES_CONF: /dev/null
 
     - name: Push ${{ inputs.operator_name }}-operator-index To ${{ env.imageregistry }}
-      uses: redhat-actions/push-to-registry@94ade333c38ecc0e60e94785125d9a52ca423b37 # v3
+      uses: redhat-actions/push-to-registry@8574edeb4472e7345a0730cd12948183718000d3 # v3
       with:
         image: ${{ inputs.operator_name }}-operator-index
         tags: ${{ env.latesttag }} ${{ github.sha }}
@@ -337,7 +337,7 @@ jobs:
         GITHUB_SHA: ${{ github.sha }}
 
     - name: Push tag with digest ${{ env.OPERATOR_INDEX_IMAGE_DIGEST }}
-      uses: redhat-actions/push-to-registry@94ade333c38ecc0e60e94785125d9a52ca423b37 # v3
+      uses: redhat-actions/push-to-registry@8574edeb4472e7345a0730cd12948183718000d3 # v3
       with:
         image: ${{ inputs.operator_name }}-operator-index
         tags: ${{ env.OPERATOR_INDEX_IMAGE_DIGEST }}
